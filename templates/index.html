@@ -1,11 +1,107 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home</title>
-</head>
-<body>
-    <h1>Index</h1>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Simulador Científico - Modelo Hodgkin-Huxley</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-body mb-3">
+            <h5>Selecione a Equação</h5>
+            <form method="GET" action="/">
+                <select name="selected_id" class="form-select mb-3" onchange="this.form.submit()">
+                    <option value="">-- Selecione --</option>
+                    {% for fid, fded in formulas.items() %}
+                        <option value="{{ fid }}" {% if fid == selected_id %}selected{% endif %}>{{ fded.nome }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        {% if formula_data %}
+        <div class="card card-body">
+            <h5>Alterar Nome da Fórmula</h5>
+            <form method="POST" action="/update-name">
+                <input type="hidden" name="formula_id" value="{{ selected_id }}">
+                <div class="input-group">
+                    <input type="text" name="new_name" class="form-control" value="{{ formula_data.nome }}" required>
+                    <button class="btn btn-primary" type="submit">Atualizar</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-8">
+        {% if formula_data %}
+            <div class="card card-body mb-3">
+                <h4>{{ formula_data.nome }}</h4>
+                <div class="p-3 bg-white border rounded text-center my-2">
+                    $${{ formula_data.latex }}$$
+                </div>
+            </div>
+
+            <div class="card card-body mb-3">
+                <h5>Parâmetros da Equação Numérica</h5>
+                <form id="solver-form">
+                    <input type="hidden" name="formula_id" value="{{ selected_id }}">
+                    <div class="row">
+                        {% for param in formula_data.parametros %}
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label font-monospace">{{ param }}</label>
+                                <input type="number" step="any" name="{{ param }}" class="form-control" value="1.0" required>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" id="btn-calcular" class="btn btn-success w-100 mt-2">Resolver via SciPy</button>
+                </form>
+            </div>
+
+            <div class="card card-body d-none" id="graph-container">
+                <h5>Gráfico da Resposta Numérica</h5>
+                <canvas id="resultChart"></canvas>
+            </div>
+        {% else %}
+            <div class="alert alert-info">Por favor, selecione uma equação matemática ao lado para começar.</div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById('btn-calcular')?.addEventListener('click', async function() {
+    const form = document.getElementById('solver-form');
+    const formData = new FormData(form);
+    
+    const response = await fetch('/solve', { method: 'POST', body: formData });
+    const data = await response.json();
+    
+    if (data.success) {
+        document.getElementById('graph-container').classList.remove('d-none');
+        plotChart(data.result);
+    } else {
+        alert("Erro no cálculo: " + data.error);
+    }
+});
+
+let myChart = null;
+function plotChart(result) {
+    const ctx = document.getElementById('resultChart').getContext('2d');
+    if (myChart) { myChart.destroy(); }
+    
+    const datasets = Object.keys(result.y).map((key, index) => {
+        const colors = ['#0d6efd', '#dc3545', '#198754', '#ffc107'];
+        return {
+            label: key,
+            data: result.y[key],
+            borderColor: colors[index % colors.length],
+            fill: false,
+            borderWidth: 2
+        };
+    });
+
+    myChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: result.t.map(val => val.toFixed(2)), datasets: datasets },
+        options: { responsive: true, scales: { x: { title: { display: true, text: 'Tempo (t)' } } } }
+    });
+}
+</script>
+{% endblock %}

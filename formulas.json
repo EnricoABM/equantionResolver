@@ -1,0 +1,42 @@
+{
+    "corrente_membrana": {
+        "nome": "Corrente da Membrana",
+        "latex": "I_m(t) = I_{\\text{iônica}}(t) + C_m \\frac{\\mathrm{d}V_m(t)}{\\mathrm{d}t}",
+        "parametros": ["I_ionica", "Cm", "dVmdt"]
+    },
+    "corrente_ionica": {
+        "nome": "Corrente Iônica",
+        "latex": "I_{\\text{iônica}}(t) = I_{\\text{Na}} + I_{\\text{K}} + I_{\\text{vaz}}",
+        "parametros": ["I_Na", "I_K", "I_vaz"]
+    },
+    "corrente_ion_generica": {
+        "nome": "Corrente Íon",
+        "latex": "I_{\\text{ion}}(t) = G_{\\text{ion}}(V_m(t), t) \\left( V_m(t) - E_{\\text{ion}} \\right)",
+        "parametros": ["G_ion", "V_m", "E_ion"]
+    },
+    "potencial_membrana_geral": {
+        "nome": "Potencial da Membrana",
+        "latex": "C_m \\frac{\\mathrm{d}V_m(t)}{\\mathrm{d}t} = G(V,t)(V_m - E_{\\text{rev}}) + I_{\\text{inj}}(t)",
+        "parametros": ["Cm", "G", "E_rev", "I_inj", "V0", "t_max"]
+    },
+    "reformulacao_diferenca_nula": {
+        "nome": "Reformulação para diferença nula",
+        "latex": "I_{\\text{inj}}(t) = G(t)(V_{\\text{m}} - E_{\\text{rev}})",
+        "parametros": ["G", "V_m", "E_rev"]
+    },
+    "condutancia_especifica": {
+        "nome": "Condutância Especifica",
+        "latex": "g_K(V,t) = g_K(V) \\left( 1 - \\mathrm{e}^{-t/\\tau(V)} \\right)",
+        "parametros": ["g_K_V", "tau_V", "t_max"]
+    },
+    "reformulacao_condutancia": {
+        "nome": "Reformulação para Condutância",
+        "latex": "g_K(V,t) = \\bar{g}K \\left[ n{\\infty}(V) \\left(1 - e^{-t/\\tau}\\right) \\right]^{\\alpha}",
+        "parametros": ["g_bar_K", "n_inf", "tau", "alpha", "t_max"]
+    },
+    "hodgkin_huxley_completo": {
+        "nome": "Modelo Completo Hodgkin-Huxley (Equações Combinadas)",
+        "latex": "C_m \\frac{\\mathrm{d}V_m}{\\mathrm{dt}} = I_m(V,t) + I_{inj}(t) \\quad \\text{onde} \\quad I_m(V,t) = \\bar{g}_{Na} m^3 h (V_m - E_{Na}) + \\bar{g}_K n^4 (V_m - E_K) + \\bar{g}_V (V_m - E_V)",
+        "parametros": ["Cm", "g_Na", "E_Na", "g_K", "E_K", "g_V", "E_V", "I_inj", "V0", "m0", "h0", "n0", "t_max"]
+    }
+}
